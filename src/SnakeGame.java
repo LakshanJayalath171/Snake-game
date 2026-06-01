@@ -5,7 +5,7 @@ import java.util.Random;
 import java.util.random.*;
 import javax.swing.*;
 
-public class SnakeGame extends JPanel{
+public class SnakeGame extends JPanel implements ActionListener,KeyListener{
 
     private class Tile{
         int x;
@@ -23,14 +23,21 @@ public class SnakeGame extends JPanel{
 
 //    snake
     Tile snakeHead;
-
+    ArrayList<Tile>snakeBody;
 //    food
     Tile food;
 
-
-
     //game logic
     Timer gameLoop;
+
+    //random
+    Random random;
+
+    //veriables for the velocity
+    int velocityY;
+    int velocityX;
+
+
 
     SnakeGame(int bordWidth,int bordHeight){
         this.bordHeight = bordHeight;
@@ -38,14 +45,19 @@ public class SnakeGame extends JPanel{
 
         setPreferredSize(new Dimension(bordWidth,bordHeight));
         setBackground(Color.BLACK);
+        addKeyListener(this);
+        setFocusable(true);
 
         snakeHead = new Tile(5,5);
+        snakeBody = new ArrayList<Tile>();
         food = new Tile(10,10);
         random = new Random();
         placeFood();
 
 
 
+        gameLoop = new Timer(100,this);
+        gameLoop.start();
     }
 
     public void paintComponent(Graphics g){
@@ -63,9 +75,15 @@ public class SnakeGame extends JPanel{
         for (int i=0;i<bordHeight/tileSize;i++){
             g.drawLine(0,i*tileSize,bordWidth,i*tileSize);
         }
-//        snake
+//        snake head
         g.setColor(Color.green);
         g.fillRect(snakeHead.x*tileSize,snakeHead.y*tileSize , tileSize,tileSize);
+
+        //snake body
+        for(int i=0;i<snakeBody.size();i++){
+            Tile snakePart = snakeBody.get(i);
+            g.fillRect(snakePart.x*tileSize,snakePart.y*tileSize,tileSize,tileSize);
+        }
 
 //        food
         g.setColor(Color.red);
@@ -78,5 +96,55 @@ public class SnakeGame extends JPanel{
         food.x = random.nextInt(bordWidth/tileSize);
         food.y = random.nextInt(bordHeight/tileSize);
     }
+
+    //checking collision
+    public boolean collision(Tile tile01,Tile tile02){
+        return tile01.x == tile02.x && tile01.y == tile02.y;
+    }
+
+    //move function
+    public void move(){
+        //eating food
+        if(collision(snakeHead,food)){
+            snakeBody.add(new Tile(food.x,food.y));
+            placeFood();
+        }
+
+        //snake head
+        snakeHead.x += velocityX;
+        snakeHead.y += velocityY;
+    };
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        move();
+        repaint();
+    }
+
+
+    @Override
+    public void keyPressed(KeyEvent e) {
+        if(e.getKeyCode() == KeyEvent.VK_UP){
+            velocityX = 0;
+            velocityY = -1;
+        }
+        else if(e.getKeyCode() == KeyEvent.VK_DOWN){
+            velocityY = +1;
+            velocityX = 0;
+        }
+        else if(e.getKeyCode() == KeyEvent.VK_LEFT){
+            velocityX = -1;
+            velocityY = 0;
+        }
+        else if(e.getKeyCode() == KeyEvent.VK_RIGHT){
+            velocityX = +1;
+            velocityY = 0;
+        }
+    }
+    //Don't need
+    @Override
+    public void keyTyped(KeyEvent e) {}
+    @Override
+    public void keyReleased(KeyEvent e) {}
 
 }

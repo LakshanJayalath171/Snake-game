@@ -15,5 +15,6 @@ public class Main {
         SnakeGame snakeGame = new SnakeGame(borderWidth,borderHeight);
         frame.add(snakeGame);
         frame.pack();
+        snakeGame.requestFocus();
     }
 }
