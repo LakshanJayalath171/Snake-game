@@ -21,6 +21,7 @@ public class SnakeGame extends JPanel implements ActionListener,KeyListener{
     int bordHeight;
     int tileSize = 25;
     boolean gameOver = false;
+    int score = 0;
 
 
 //    snake
@@ -81,6 +82,18 @@ public class SnakeGame extends JPanel implements ActionListener,KeyListener{
         g.setColor(Color.green);
         g.fillRect(snakeHead.x*tileSize,snakeHead.y*tileSize , tileSize,tileSize);
 
+        //scorebord
+        g.setFont(new Font("Arial",Font.PLAIN,16));
+
+        if(gameOver){
+            g.setColor(Color.red);
+            g.drawString("Game Over: "+ String.valueOf(score),tileSize-16,tileSize);
+        }
+        else{
+            g.setColor(Color.green);
+            g.drawString("Score: "+ String.valueOf(score),tileSize-16,tileSize);
+        }
+
         //snake body
         for(int i=0;i<snakeBody.size();i++){
             Tile snakePart = snakeBody.get(i);
@@ -112,6 +125,7 @@ public class SnakeGame extends JPanel implements ActionListener,KeyListener{
         if(collision(snakeHead,food)){
             snakeBody.add(new Tile(food.x,food.y));
             placeFood();
+            score = score+1;
         }
 
         //snake body
